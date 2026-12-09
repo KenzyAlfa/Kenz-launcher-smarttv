@@ -27,57 +27,55 @@
         android:paddingTop="28dp"
         android:paddingBottom="20dp">
 
-        <!-- Baris atas: jam + cuaca -->
+        <!-- Baris atas: jam kaca raksasa -->
+        <LinearLayout
+            android:id="@+id/clock_box"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:orientation="vertical">
+
+            <TextView
+                android:id="@+id/clock_date"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Memuat tanggal…"
+                android:textColor="#CCFFFFFF"
+                android:textSize="22sp" />
+
+            <TextView
+                android:id="@+id/clock_time"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="--:--"
+                android:textColor="#FFFFFFFF"
+                android:textSize="96sp"
+                android:includeFontPadding="false" />
+
+            <TextView
+                android:id="@+id/clock_sub"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="WIB"
+                android:textColor="#CCFFFFFF"
+                android:textSize="18sp" />
+        </LinearLayout>
+
+        <!-- Baris widget kaca: cuaca + sholat + bola -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="horizontal"
-            android:gravity="center_vertical">
+            android:layout_marginTop="18dp">
 
+            <!-- Tile cuaca -->
             <LinearLayout
-                android:id="@+id/clock_box"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:orientation="vertical">
-
-                <TextView
-                    android:id="@+id/clock_date"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="Memuat tanggal…"
-                    android:textColor="#CCFFFFFF"
-                    android:textSize="22sp" />
-
-                <TextView
-                    android:id="@+id/clock_time"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="--:--"
-                    android:textColor="#FFFFFFFF"
-                    android:textSize="96sp"
-                    android:includeFontPadding="false" />
-
-                <TextView
-                    android:id="@+id/clock_sub"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="WIB"
-                    android:textColor="#CCFFFFFF"
-                    android:textSize="18sp" />
-            </LinearLayout>
-
-            <View
                 android:layout_width="0dp"
-                android:layout_height="1dp"
-                android:layout_weight="1" />
-
-            <!-- Kartu cuaca -->
-            <LinearLayout
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
                 android:orientation="vertical"
                 android:background="@drawable/glass_card"
-                android:padding="20dp"
+                android:padding="16dp"
+                android:layout_marginRight="12dp"
                 android:gravity="center">
 
                 <TextView
@@ -103,22 +101,15 @@
                     android:layout_height="wrap_content"
                     android:text=""
                     android:textColor="#CCFFFFFF"
-                    android:textSize="15sp" />
+                    android:textSize="15sp"
+                    android:gravity="center" />
             </LinearLayout>
-        </LinearLayout>
 
-        <!-- Baris tengah: sholat + bola -->
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="horizontal"
-            android:layout_marginTop="18dp">
-
-            <!-- Kartu sholat -->
+            <!-- Tile sholat -->
             <LinearLayout
                 android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
+                android:layout_height="match_parent"
+                android:layout_weight="1.2"
                 android:orientation="vertical"
                 android:background="@drawable/glass_card"
                 android:padding="16dp"
@@ -149,10 +140,10 @@
                     android:layout_marginTop="6dp" />
             </LinearLayout>
 
-            <!-- Kartu bola -->
+            <!-- Tile bola -->
             <LinearLayout
                 android:layout_width="0dp"
-                android:layout_height="wrap_content"
+                android:layout_height="match_parent"
                 android:layout_weight="1.4"
                 android:orientation="vertical"
                 android:background="@drawable/glass_card"
@@ -202,19 +193,37 @@
             android:gravity="center"
             android:listSelector="@android:color/transparent" />
 
-        <!-- Dock: 1 baris, 5 aplikasi -->
+        <!-- Nama aplikasi dock yang sedang fokus (callout ala tvOS) -->
+        <TextView
+            android:id="@+id/dock_callout"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center_horizontal"
+            android:text=""
+            android:textColor="#FFFFFFFF"
+            android:textSize="17sp"
+            android:textStyle="bold"
+            android:background="@drawable/glass_pill"
+            android:paddingLeft="18dp"
+            android:paddingRight="18dp"
+            android:paddingTop="6dp"
+            android:paddingBottom="6dp"
+            android:layout_marginTop="10dp"
+            android:visibility="invisible" />
+
+        <!-- Dock Liquid Glass: 1 baris, 5 aplikasi -->
         <LinearLayout
             android:id="@+id/dock_row"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_gravity="center_horizontal"
             android:orientation="horizontal"
-            android:background="@drawable/glass_pill"
-            android:paddingLeft="12dp"
-            android:paddingRight="12dp"
-            android:paddingTop="8dp"
-            android:paddingBottom="8dp"
-            android:layout_marginTop="10dp"
+            android:background="@drawable/dock_glass"
+            android:paddingLeft="14dp"
+            android:paddingRight="14dp"
+            android:paddingTop="10dp"
+            android:paddingBottom="10dp"
+            android:layout_marginTop="8dp"
             android:gravity="center_vertical" />
 
         <!-- Baris bawah -->

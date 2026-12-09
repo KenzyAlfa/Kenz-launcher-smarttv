@@ -14,10 +14,16 @@ object Prefs {
 
     private fun e() = sp.edit()
 
-    // --- Gaya jam: iphone | samsung | pixel | xiaomi | oppo ---
+    // --- Gaya jam: duo | iphone | samsung | pixel | xiaomi | oppo ---
+    // Default "duo": jam kaca raksasa ala tvOS (iPhone Duo).
     var clockStyle: String
-        get() = sp.getString("clock_style", "iphone") ?: "iphone"
+        get() = sp.getString("clock_style", "duo") ?: "duo"
         set(v) = e().putString("clock_style", v).apply()
+
+    // --- Phone Guard: sudah dicek sekali (non-TV -> komponen HOME dimatikan) ---
+    var phoneGuardDone: Boolean
+        get() = sp.getBoolean("phone_guard_done", false)
+        set(v) = e().putBoolean("phone_guard_done", v).apply()
 
     // --- Kota (dipakai cuaca + sholat) ---
     var cityId: Int
@@ -33,7 +39,7 @@ object Prefs {
         get() = sp.getString("lon", "106.8456")!!.toDouble()
         set(v) = e().putString("lon", v.toString()).apply()
 
-    // --- Wallpaper: "builtin:0".."builtin:4" atau "custom" ---
+    // --- Wallpaper: "builtin:0".."builtin:4", "scene:night|golden|water|fog", atau "custom" ---
     var wallpaper: String
         get() = sp.getString("wallpaper", "builtin:0") ?: "builtin:0"
         set(v) = e().putString("wallpaper", v).apply()

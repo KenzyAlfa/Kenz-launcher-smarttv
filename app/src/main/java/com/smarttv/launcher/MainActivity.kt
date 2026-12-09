@@ -3,11 +3,14 @@ package com.smarttv.launcher
 import android.app.Activity
 import android.app.AlarmManager
 import android.app.PendingIntent
+import android.app.UiModeManager
 import android.content.BroadcastReceiver
+import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
 import android.content.pm.PackageManager
+import android.content.res.Configuration
 import android.graphics.BitmapFactory
 import android.graphics.Color
 import android.graphics.Typeface
@@ -52,6 +55,7 @@ class MainActivity : Activity() {
     private lateinit var footballText: TextView
     private lateinit var appsGrid: GridView
     private lateinit var dockRow: LinearLayout
+    private lateinit var dockCallout: TextView
     private lateinit var settingsBtn: TextView
     private lateinit var hintText: TextView
 
@@ -78,6 +82,7 @@ class MainActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         Prefs.init(this)
+        applyPhoneGuard()
         makeTransparentSystemUi()
         setContentView(R.layout.activity_main)
         bindViews()
@@ -113,6 +118,39 @@ class MainActivity : Activity() {
         try { unregisterReceiver(refreshReceiver) } catch (e: Exception) { }
     }
 
+    /**
+     * PHONE GUARD: launcher ini hanya untuk Smart TV. Di HP, komponen HOME
+     * (alias HomeAlias) dimatikan sekali saat pertama dibuka, supaya aplikasi
+     * tidak mengambil alih home screen HP — aplikasi tetap bisa dibuka normal
+     * dari daftar aplikasi. Di TV, HOME tetap aktif. CATEGORY_HOME tetap ada
+     * di manifest (TV butuh itu); yang dimatikan hanya alias-nya di perangkat
+     * bukan-TV.
+     */
+    private fun applyPhoneGuard() {
+        if (Prefs.phoneGuardDone) return
+        Prefs.phoneGuardDone = true
+        if (isTelevision()) return
+        try {
+            packageManager.setComponentEnabledSetting(
+                ComponentName(this, "com.smarttv.launcher.HomeAlias"),
+                PackageManager.COMPONENT_ENABLED_STATE_DISABLED,
+                PackageManager.DONT_KILL_APP
+            )
+        } catch (e: Exception) { }
+        Toast.makeText(
+            this,
+            "Aplikasi ini untuk Smart TV; di HP hanya bisa dibuka sebagai aplikasi biasa",
+            Toast.LENGTH_LONG
+        ).show()
+    }
+
+    /** Benar bila perangkat ini TV (UiModeManager). */
+    private fun isTelevision(): Boolean {
+        val uiMode = getSystemService(Context.UI_MODE_SERVICE) as? UiModeManager
+            ?: return false
+        return uiMode.currentModeType == Configuration.UI_MODE_TYPE_TELEVISION
+    }
+
     /** System UI transparan gaya iPhone: status bar & nav bar tembus pandang. */
     private fun makeTransparentSystemUi() {
         window.addFlags(WindowManager.LayoutParams.FLAG_DRAWS_SYSTEM_BAR_BACKGROUNDS)
@@ -143,6 +181,7 @@ class MainActivity : Activity() {
         footballText = findViewById(R.id.football_text)
         appsGrid = findViewById(R.id.apps_grid)
         dockRow = findViewById(R.id.dock_row)
+        dockCallout = findViewById(R.id.dock_callout)
         settingsBtn = findViewById(R.id.settings_btn)
         hintText = findViewById(R.id.hint_text)
     }
@@ -157,6 +196,16 @@ class MainActivity : Activity() {
                     wallpaperView.setImageBitmap(BitmapFactory.decodeFile(f.absolutePath))
                     return
                 }
+            } else if (key.startsWith("scene:")) {
+                // Night Scenes: gradien gelap bawaan (tanpa file gambar)
+                val res = when (key.substringAfter(":")) {
+                    "golden" -> R.drawable.scene_golden_hour
+                    "water" -> R.drawable.scene_waterline
+                    "fog" -> R.drawable.scene_fog
+                    else -> R.drawable.scene_night
+                }
+                wallpaperView.setImageResource(res)
+                return
             } else if (key.startsWith("builtin:")) {
                 val idx = key.substringAfter(":").toIntOrNull() ?: 0
                 val names = arrayOf(
@@ -182,16 +231,38 @@ class MainActivity : Activity() {
         val secFmt = SimpleDateFormat(":ss", Locale.US).apply { timeZone = Api.WIB }
         clockDate.text = dateFmt.format(now)
         clockTime.text = timeFmt.format(now)
-        clockSub.text = "WIB  ${secFmt.format(now)}"
+        if (Prefs.clockStyle == "duo") {
+            val cal = Calendar.getInstance(Api.WIB)
+            val h = cal.get(Calendar.HOUR_OF_DAY)
+            val greet = when (h) {
+                in 5..10 -> "Selamat pagi"
+                in 11..14 -> "Selamat siang"
+                in 15..18 -> "Selamat sore"
+                else -> "Selamat malam"
+            }
+            clockSub.text = "$greet  •  WIB ${secFmt.format(now)}"
+        } else {
+            clockSub.text = "WIB  ${secFmt.format(now)}"
+        }
     }
 
-    /** 5 gaya widget jam: iPhone, Samsung, Pixel, Xiaomi, Oppo. */
+    /** 6 gaya widget jam: iPhone Duo (default), iPhone, Samsung, Pixel, Xiaomi, Oppo. */
     private fun applyClockStyle() {
         val thin = Typeface.create("sans-serif-light", Typeface.NORMAL)
         val normal = Typeface.create("sans-serif", Typeface.NORMAL)
         val bold = Typeface.create("sans-serif", Typeface.BOLD)
         val medium = Typeface.create("sans-serif-medium", Typeface.NORMAL)
         when (Prefs.clockStyle) {
+            "duo" -> { // iPhone Duo ala tvOS: jam kaca raksasa dalam kartu kaca
+                clockTime.typeface = thin; clockTime.textSize = 150f
+                clockTime.setTextColor(Color.WHITE)
+                clockDate.typeface = medium; clockDate.textSize = 24f
+                clockDate.setTextColor(Color.parseColor("#E6FFFFFF"))
+                clockSub.typeface = normal; clockSub.textSize = 20f
+                clockSub.setTextColor(Color.parseColor("#FFD54F"))
+                clockBox.setBackgroundResource(R.drawable.glass_card)
+                clockBox.setPadding(48, 28, 48, 28)
+            }
             "samsung" -> { // One UI: tebal, dalam pil kaca
                 clockTime.typeface = bold; clockTime.textSize = 84f
                 clockTime.setTextColor(Color.WHITE)
@@ -249,7 +320,11 @@ class MainActivity : Activity() {
             val pkg = ri.activityInfo.packageName
             if (pkg == packageName) continue
             val label = ri.loadLabel(pm).toString()
-            map[pkg] = AppEntry(label, pkg, ri.loadIcon(pm))
+            // Ikon ASLI tiap aplikasi dari PackageManager — jangan pernah
+            // pakai ikon generik/placeholder. Cadangan tetap ikon asli.
+            val icon = ri.loadIcon(pm)
+                ?: try { pm.getApplicationIcon(pkg) } catch (e: Exception) { null }
+            map[pkg] = AppEntry(label, pkg, icon)
         }
         apps = map.values.sortedBy { it.label.lowercase(Locale.US) }
         appsGrid.adapter = AppsAdapter()
@@ -299,10 +374,12 @@ class MainActivity : Activity() {
             val item = layoutInflater.inflate(R.layout.item_dock, dockRow, false)
             val icon = item.findViewById<ImageView>(R.id.dock_icon)
             val label = item.findViewById<TextView>(R.id.dock_label)
+            var appName = pkg
             try {
                 val ai = pm.getApplicationInfo(pkg, 0)
                 icon.setImageDrawable(pm.getApplicationIcon(ai))
-                label.text = pm.getApplicationLabel(ai).toString()
+                appName = pm.getApplicationLabel(ai).toString()
+                label.text = appName
             } catch (e: Exception) {
                 label.text = pkg
             }
@@ -310,7 +387,14 @@ class MainActivity : Activity() {
             item.isFocusableInTouchMode = true
             item.setOnClickListener { launchApp(pkg) }
             item.setOnFocusChangeListener { v, hasFocus ->
-                v.setBackgroundResource(if (hasFocus) R.drawable.focus_ring else 0)
+                v.setBackgroundResource(if (hasFocus) R.drawable.dock_focus_ring else 0)
+                if (hasFocus) {
+                    // Callout ala tvOS: nama aplikasi melayang di atas dock
+                    dockCallout.text = appName
+                    dockCallout.visibility = View.VISIBLE
+                } else {
+                    dockCallout.visibility = View.INVISIBLE
+                }
             }
             dockRow.addView(item)
         }

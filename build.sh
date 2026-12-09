@@ -82,10 +82,10 @@ if [ ! -f "$KEYSTORE" ]; then
 fi
 "$SDK/build-tools/34.0.0/apksigner" sign --ks "$KEYSTORE" \
   --ks-pass pass:android --key-pass pass:android \
-  --ks-key-alias androiddebugkey --out "$OUT/SmartTVLauncher-v1.0.0.apk" "$OUT/app.apk"
+  --ks-key-alias androiddebugkey --out "$OUT/SmartTVLauncher-v1.1.0.apk" "$OUT/app.apk"
 
 echo "== 9. verifikasi =="
-"$SDK/build-tools/34.0.0/apksigner" verify "$OUT/SmartTVLauncher-v1.0.0.apk"
-"$AAPT2" dump badging "$OUT/SmartTVLauncher-v1.0.0.apk" | head -20
-ls -la "$OUT/SmartTVLauncher-v1.0.0.apk"
-echo "BUILD OK: $OUT/SmartTVLauncher-v1.0.0.apk"
+"$SDK/build-tools/34.0.0/apksigner" verify "$OUT/SmartTVLauncher-v1.1.0.apk"
+"$AAPT2" dump badging "$OUT/SmartTVLauncher-v1.1.0.apk" | head -20
+ls -la "$OUT/SmartTVLauncher-v1.1.0.apk"
+echo "BUILD OK: $OUT/SmartTVLauncher-v1.1.0.apk"

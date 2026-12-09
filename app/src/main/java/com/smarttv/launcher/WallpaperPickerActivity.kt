@@ -28,6 +28,13 @@ class WallpaperPickerActivity : Activity() {
             "Super Vegeta" to "wallpapers/super_vegeta.webp",
             "Vegeta SSJ4" to "wallpapers/vegeta_ssj4.webp"
         )
+        /** Night Scenes ala tvOS: gradien gelap bawaan (tanpa file gambar). */
+        val NIGHT_SCENES = arrayOf(
+            Triple("Night Scene: Night", "scene:night", R.drawable.scene_night),
+            Triple("Night Scene: Golden Hour", "scene:golden", R.drawable.scene_golden_hour),
+            Triple("Night Scene: Waterline", "scene:water", R.drawable.scene_waterline),
+            Triple("Night Scene: Fog", "scene:fog", R.drawable.scene_fog)
+        )
     }
 
     private lateinit var grid: GridView
@@ -48,13 +55,21 @@ class WallpaperPickerActivity : Activity() {
         grid = findViewById(R.id.wallpaper_grid)
         grid.adapter = WallpaperAdapter()
         grid.setOnItemClickListener { _, _, pos, _ ->
-            if (pos == BUILTIN.size) {
+            val sceneStart = BUILTIN.size
+            val galleryPos = BUILTIN.size + NIGHT_SCENES.size
+            if (pos == galleryPos) {
                 // Tile terakhir: dari galeri
                 val i = Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
                     addCategory(Intent.CATEGORY_OPENABLE)
                     type = "image/*"
                 }
                 startActivityForResult(i, REQ_GALLERY)
+            } else if (pos >= sceneStart) {
+                // Night Scene: gradien gelap bawaan
+                val scene = NIGHT_SCENES[pos - sceneStart]
+                Prefs.wallpaper = scene.second
+                Toast.makeText(this, "Wallpaper: ${scene.first}", Toast.LENGTH_SHORT).show()
+                finish()
             } else {
                 Prefs.wallpaper = "builtin:$pos"
                 Toast.makeText(this, "Wallpaper: ${BUILTIN[pos].first}", Toast.LENGTH_SHORT).show()
@@ -84,13 +99,15 @@ class WallpaperPickerActivity : Activity() {
     }
 
     private inner class WallpaperAdapter : BaseAdapter() {
-        override fun getCount() = BUILTIN.size + 1
+        override fun getCount() = BUILTIN.size + NIGHT_SCENES.size + 1
         override fun getItem(p: Int) = p
         override fun getItemId(p: Int) = p.toLong()
         override fun getView(pos: Int, convertView: View?, parent: ViewGroup?): View {
             val v = convertView ?: layoutInflater.inflate(R.layout.item_wallpaper, parent, false)
             val img = v.findViewById<ImageView>(R.id.wp_image)
             val label = v.findViewById<TextView>(R.id.wp_label)
+            val sceneStart = BUILTIN.size
+            val galleryPos = BUILTIN.size + NIGHT_SCENES.size
             if (pos < BUILTIN.size) {
                 label.text = BUILTIN[pos].first
                 try {
@@ -102,6 +119,12 @@ class WallpaperPickerActivity : Activity() {
                     img.setImageResource(R.drawable.wallpaper_fallback)
                 }
                 val selected = Prefs.wallpaper == "builtin:$pos"
+                v.setBackgroundResource(if (selected) R.drawable.focus_ring else 0)
+            } else if (pos < galleryPos) {
+                val scene = NIGHT_SCENES[pos - sceneStart]
+                label.text = scene.first
+                img.setImageResource(scene.third)
+                val selected = Prefs.wallpaper == scene.second
                 v.setBackgroundResource(if (selected) R.drawable.focus_ring else 0)
             } else {
                 label.text = "Dari Galeri…"

@@ -68,7 +68,11 @@ class DockPickerActivity : Activity() {
         for (ri in list) {
             val pkg = ri.activityInfo.packageName
             if (pkg == packageName) continue
-            map[pkg] = AppRow(ri.loadLabel(pm).toString(), pkg, ri.loadIcon(pm))
+            // Ikon ASLI tiap aplikasi dari PackageManager — jangan pernah
+            // pakai ikon generik/placeholder. Cadangan tetap ikon asli.
+            val icon = ri.loadIcon(pm)
+                ?: try { pm.getApplicationIcon(pkg) } catch (e: Exception) { null }
+            map[pkg] = AppRow(ri.loadLabel(pm).toString(), pkg, icon)
         }
         apps = map.values.sortedBy { it.label.lowercase(Locale.US) }
     }

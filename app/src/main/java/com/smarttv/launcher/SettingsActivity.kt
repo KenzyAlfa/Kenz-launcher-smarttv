@@ -60,7 +60,7 @@ class SettingsActivity : Activity() {
                 }
                 "about" -> Toast.makeText(
                     this,
-                    "Smart TV Launcher v1.0.0 — gratis, tanpa iklan.\nData: ESPN • Open-Meteo • MyQuran (Kemenag)",
+                    "Smart TV Launcher v1.1.0 — gratis, tanpa iklan.\nData: ESPN • Open-Meteo • MyQuran (Kemenag)",
                     Toast.LENGTH_LONG
                 ).show()
             }
@@ -85,13 +85,19 @@ class SettingsActivity : Activity() {
         rows.add(Row.Header("Data"))
         rows.add(Row.Item("↻", "#007AFF", "Perbarui Cuaca Sekarang", "Otomatis tiap 30 menit", "refresh_weather"))
         rows.add(Row.Header("Tentang"))
-        rows.add(Row.Item("ℹ", "#8E8E93", "Tentang Aplikasi", "Smart TV Launcher v1.0.0", "about"))
+        rows.add(Row.Item("ℹ", "#8E8E93", "Tentang Aplikasi", "Smart TV Launcher v1.1.0", "about"))
     }
 
     private fun wallpaperName(): String {
         val w = Prefs.wallpaper
         return when {
             w == "custom" -> "Dari Galeri"
+            w.startsWith("scene:") -> when (w.substringAfter(":")) {
+                "golden" -> "Night Scene: Golden Hour"
+                "water" -> "Night Scene: Waterline"
+                "fog" -> "Night Scene: Fog"
+                else -> "Night Scene: Night"
+            }
             w.startsWith("builtin:") -> arrayOf(
                 "Goku SSJ2", "Goku SSJ3", "Goku SSJ4", "Super Vegeta", "Vegeta SSJ4"
             ).getOrNull(w.substringAfter(":").toIntOrNull() ?: 0) ?: "Bawaan"
@@ -100,6 +106,7 @@ class SettingsActivity : Activity() {
     }
 
     private fun clockStyleName(): String = when (Prefs.clockStyle) {
+        "duo" -> "iPhone Duo (Kaca Raksasa)"
         "samsung" -> "Samsung (One UI)"
         "pixel" -> "Google Pixel"
         "xiaomi" -> "Xiaomi (MIUI)"
@@ -109,7 +116,7 @@ class SettingsActivity : Activity() {
 
     /** Ganti gaya jam berurutan tiap kali baris diketuk. */
     private fun cycleClockStyle() {
-        val order = listOf("iphone", "samsung", "pixel", "xiaomi", "oppo")
+        val order = listOf("duo", "iphone", "samsung", "pixel", "xiaomi", "oppo")
         val next = order[(order.indexOf(Prefs.clockStyle) + 1) % order.size]
         Prefs.clockStyle = next
         Toast.makeText(this, "Gaya jam: ${clockStyleName()}", Toast.LENGTH_SHORT).show()
