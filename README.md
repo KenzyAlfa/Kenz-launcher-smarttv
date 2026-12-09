@@ -64,3 +64,11 @@ build bila belum ada.
 ## Lisensi
 
 MIT — bebas dipakai dan diubah.
+
+## Dukung Pengembangan
+
+Smart TV Launcher ini gratis — tanpa iklan dan tanpa biaya. Kalau launcher ini bermanfaat buat kamu, dukung pengembangannya lewat GitHub Sponsors:
+
+[Sponsor @KenzyAlfa](https://github.com/sponsors/KenzyAlfa)
+
+Dukunganmu membantu pengembangan fitur baru dan perbaikan bug. Terima kasih!
