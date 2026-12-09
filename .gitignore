@@ -1,0 +1,8 @@
+# Build output & APK (jangan pernah push APK ke repo)
+build/
+*.apk
+*.apks
+
+# Local
+local.properties
+.DS_Store
